@@ -297,19 +297,21 @@ document.getElementById('btn-create-room').addEventListener('click', async () =>
     return;
   }
   const name = document.getElementById('player-name').value.trim() || 'Komutan';
+  const password = document.getElementById('room-password-input').value.trim();
   isSingleplayer = false;
   mySide = 1;
   roomStatus.classList.remove('hidden');
   statusText.textContent = 'Oda oluşturuluyor...';
 
   try {
-    const code = await rtc.createRoom(name);
+    const code = await rtc.createRoom(name, password);
     statusText.textContent = 'Rakip bekleniyor... Oda kodunu paylaş:';
     roomCodeDisplay.textContent = code;
     roomCodeDisplay.classList.remove('hidden');
 
     rtc.onConnected = () => {
       document.getElementById('conn-badge').textContent = '🟢 P2P Bağlı';
+      document.getElementById('btn-admin-kick').classList.remove('hidden');
       rtc.send({ type: 'hello', name });
       startGame(name, 'Rakip');
     };
@@ -330,13 +332,14 @@ window.joinRoomById = async function (code) {
     return;
   }
   const name = document.getElementById('player-name').value.trim() || 'Misafir';
+  const password = document.getElementById('room-password-input').value.trim();
   isSingleplayer = false;
   mySide = 2;
   roomStatus.classList.remove('hidden');
   statusText.textContent = `${code} odasına bağlanılıyor...`;
 
   try {
-    const hostName = await rtc.joinRoom(code, name);
+    const hostName = await rtc.joinRoom(code, name, password);
     rtc.onConnected = () => {
       document.getElementById('conn-badge').textContent = '🟢 P2P Bağlı';
       rtc.send({ type: 'hello', name });
@@ -348,8 +351,22 @@ window.joinRoomById = async function (code) {
   }
 };
 
+document.getElementById('btn-admin-kick').addEventListener('click', () => {
+  if (mySide === 1 && !isSingleplayer) {
+    rtc.send({ type: 'kick' });
+    rtc.close();
+    location.reload();
+  }
+});
+
 function setupRtcHandlers() {
   rtc.onMessage = (msg) => {
+    if (msg.type === 'kick') {
+      rtc.close();
+      alert('Oda yöneticisi tarafından odadan atıldınız.');
+      location.reload();
+      return;
+    }
     if (!state) return;
     if (msg.type === 'hello') {
       if (mySide === 1) state.p2.name = msg.name;

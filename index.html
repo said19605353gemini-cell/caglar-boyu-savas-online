@@ -25,8 +25,9 @@
       </div>
 
       <div class="lobby-actions">
-        <div class="input-group">
+        <div class="input-group" style="display:flex;gap:8px;">
           <input type="text" id="player-name" placeholder="Oyuncu Adın (Örn: Komutan)" maxlength="16" value="Komutan" />
+          <input type="password" id="room-password-input" placeholder="Oda Şifresi (İsteğe Bağlı)" maxlength="16" />
         </div>
 
         <div class="mode-buttons">
@@ -71,6 +72,7 @@
         <div class="stat-pill gold">💰 <span id="gold-display">150</span></div>
         <div class="stat-pill xp">⭐ <span id="xp-display">0</span></div>
         <div class="stat-pill ping" id="conn-badge">🟢 P2P</div>
+        <button id="btn-admin-kick" class="btn danger hidden" style="padding:4px 10px;font-size:12px;">👢 Kick</button>
       </div>
 
       <div class="player-info right">

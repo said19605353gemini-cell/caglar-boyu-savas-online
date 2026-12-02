@@ -64,7 +64,7 @@ class WebRTCManager {
     }
   }
 
-  async createRoom(hostName) {
+  async createRoom(hostName, password = '') {
     if (!db) throw new Error('Firebase yapılandırılmamış!');
     this.isHost = true;
     this.roomId = this.generateRoomCode();
@@ -88,6 +88,8 @@ class WebRTCManager {
 
     await roomRef.set({
       hostName: hostName || 'Komutan',
+      hasPassword: Boolean(password),
+      password: password || '',
       status: 'waiting',
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       offer: {
@@ -118,7 +120,7 @@ class WebRTCManager {
     return this.roomId;
   }
 
-  async joinRoom(roomId, guestName) {
+  async joinRoom(roomId, guestName, password = '') {
     if (!db) throw new Error('Firebase yapılandırılmamış!');
     this.isHost = false;
     this.roomId = roomId.toUpperCase().trim();
@@ -132,6 +134,9 @@ class WebRTCManager {
     const roomData = roomSnapshot.data();
     if (roomData.status !== 'waiting') {
       throw new Error('Bu oda dolu veya oyun başlamış!');
+    }
+    if (roomData.hasPassword && roomData.password !== password) {
+      throw new Error('Oda şifresi yanlış!');
     }
 
     this.setupPeerConnection();
