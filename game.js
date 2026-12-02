@@ -617,7 +617,7 @@ function draw2DScene() {
   for (const u of state.units) {
     const sx = ((u.x + 40) / 80) * (w - 200) + 100;
     const sy = groundY - 2;
-    const frames = unitSpriteFrames[u.unitIndex % unitSpriteFrames.length];
+    const frames = unitSpriteFrames[(u.unitIndex || 0) % unitSpriteFrames.length];
     const img = frames[Math.floor(Date.now() / 110) % frames.length];
     if (img && img.complete && img.naturalWidth > 0) {
       ctx2d.save();
