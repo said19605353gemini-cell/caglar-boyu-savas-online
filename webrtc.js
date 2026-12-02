@@ -188,6 +188,10 @@ class WebRTCManager {
           rooms.push({ id: doc.id, ...doc.data() });
         });
         callback(rooms);
+      }, (err) => {
+        console.error('listOpenRooms error:', err);
+        const el = document.getElementById('open-rooms-list');
+        if (el) el.innerHTML = '<p class="muted">Oda listesi hatası: ' + err.message + '</p>';
       });
   }
 }
