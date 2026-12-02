@@ -113,6 +113,8 @@ function initThree() {
   window.addEventListener('resize', resize);
   clock = { getDelta: () => 0.016 };
   scene = { add: () => {}, remove: () => {} };
+  p1TurretMesh = { visible: false };
+  p2TurretMesh = { visible: false };
   return;
   const container = document.getElementById('three-container');
   container.innerHTML = '';
@@ -225,7 +227,7 @@ function createCastleMesh(flagColor) {
 }
 
 function createUnitMesh(unitDef, side) {
-  return { mesh: { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0 }, children: [] } };
+  return { mesh: { position: { x: 0, y: 0, z: 0, set: () => {} }, rotation: { y: 0 }, children: [] } };
   const cached = gltfCache[unitDef.model];
   if (cached) {
     const wrapper = new THREE.Group();
