@@ -225,6 +225,7 @@ function createCastleMesh(flagColor) {
 }
 
 function createUnitMesh(unitDef, side) {
+  return { mesh: { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0 }, children: [] } };
   const cached = gltfCache[unitDef.model];
   if (cached) {
     const wrapper = new THREE.Group();
