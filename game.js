@@ -553,6 +553,11 @@ const bgSkyImg = new Image();
 bgSkyImg.src = 'sprites/blue_sky.png';
 const bgTerrainImg = new Image();
 bgTerrainImg.src = 'sprites/background.png';
+const unitSprites = [
+  Object.assign(new Image(), { src: 'sprites/cave_melee.png' }),
+  Object.assign(new Image(), { src: 'sprites/cave_range.png' }),
+  Object.assign(new Image(), { src: 'sprites/cave_tank.png' }),
+];
 
 function draw2DScene() {
   if (!ctx2d || !canvas2d || !state) return;
@@ -625,17 +630,22 @@ function draw2DScene() {
   for (const u of state.units) {
     const sx = ((u.x + 40) / 80) * (w - 200) + 100;
     const sy = groundY - 2;
-    ctx2d.fillStyle = u.side === 1 ? '#2563eb' : '#dc2626';
-    ctx2d.fillRect(sx - 10, sy - 34, 20, 34);
-    ctx2d.fillStyle = '#fde68a';
-    ctx2d.beginPath();
-    ctx2d.arc(sx, sy - 42, 9, 0, Math.PI * 2);
-    ctx2d.fill();
+    const img = unitSprites[u.unitIndex % unitSprites.length];
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx2d.save();
+      ctx2d.translate(sx, sy);
+      if (u.side === 2) ctx2d.scale(-1, 1);
+      ctx2d.drawImage(img, -28, -64, 56, 64);
+      ctx2d.restore();
+    } else {
+      ctx2d.fillStyle = u.side === 1 ? '#2563eb' : '#dc2626';
+      ctx2d.fillRect(sx - 10, sy - 34, 20, 34);
+    }
     const hpPct = Math.max(0, u.hp / u.maxHp);
     ctx2d.fillStyle = '#111';
-    ctx2d.fillRect(sx - 14, sy - 58, 28, 5);
+    ctx2d.fillRect(sx - 14, sy - 70, 28, 5);
     ctx2d.fillStyle = u.side === 1 ? '#22c55e' : '#ef4444';
-    ctx2d.fillRect(sx - 14, sy - 58, 28 * hpPct, 5);
+    ctx2d.fillRect(sx - 14, sy - 70, 28 * hpPct, 5);
   }
 }
 
