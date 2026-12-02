@@ -553,10 +553,10 @@ const bgSkyImg = new Image();
 bgSkyImg.src = 'sprites/blue_sky.png';
 const bgTerrainImg = new Image();
 bgTerrainImg.src = 'sprites/background.png';
-const unitSprites = [
-  Object.assign(new Image(), { src: 'sprites/cave_melee.png' }),
-  Object.assign(new Image(), { src: 'sprites/cave_range.png' }),
-  Object.assign(new Image(), { src: 'sprites/cave_tank.png' }),
+const unitSpriteFrames = [
+  [1,2,3,4,5,6].map(i => Object.assign(new Image(), { src: `sprites/cave_melee_${i}.png` })),
+  [1,2,3,4,5,6].map(i => Object.assign(new Image(), { src: `sprites/cave_range_${i}.png` })),
+  [1,2,3,4,5,6].map(i => Object.assign(new Image(), { src: `sprites/cave_tank_${i}.png` })),
 ];
 
 function draw2DScene() {
@@ -617,7 +617,8 @@ function draw2DScene() {
   for (const u of state.units) {
     const sx = ((u.x + 40) / 80) * (w - 200) + 100;
     const sy = groundY - 2;
-    const img = unitSprites[u.unitIndex % unitSprites.length];
+    const frames = unitSpriteFrames[u.unitIndex % unitSpriteFrames.length];
+    const img = frames[Math.floor(Date.now() / 110) % frames.length];
     if (img && img.complete && img.naturalWidth > 0) {
       ctx2d.save();
       ctx2d.translate(sx, sy);
