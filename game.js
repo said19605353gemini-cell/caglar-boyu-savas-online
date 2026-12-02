@@ -472,6 +472,7 @@ function spawnUnit(side, unitIndex, fromRemote) {
 
   state.units.push({
     side,
+    unitIndex,
     x: startX,
     hp: unitDef.hp,
     maxHp: unitDef.hp,
@@ -553,6 +554,11 @@ const unitSpriteFrames = [
   [1,2,3,4,5,6].map(i => Object.assign(new Image(), { src: `sprites/cave_range_${i}.png` })),
   [1,2,3,4,5,6].map(i => Object.assign(new Image(), { src: `sprites/cave_tank_${i}.png` })),
 ];
+const unitAttackFrames = [
+  [1,2,3,4,5,6].map(i => Object.assign(new Image(), { src: `sprites/cave_melee_atk_${i}.png` })),
+  [1,2,3,4,5,6].map(i => Object.assign(new Image(), { src: `sprites/cave_range_atk_${i}.png` })),
+  [1,2,3,4,5,6].map(i => Object.assign(new Image(), { src: `sprites/cave_tank_atk_${i}.png` })),
+];
 
 function draw2DScene() {
   if (!ctx2d || !canvas2d || !state) return;
@@ -612,7 +618,8 @@ function draw2DScene() {
   for (const u of state.units) {
     const sx = ((u.x + 40) / 80) * (w - 200) + 100;
     const sy = groundY - 2;
-    const frames = unitSpriteFrames[(u.unitIndex || 0) % unitSpriteFrames.length];
+    const idx = (u.unitIndex || 0) % unitSpriteFrames.length;
+    const frames = (u.cd > 0) ? unitAttackFrames[idx] : unitSpriteFrames[idx];
     const img = frames[Math.floor(Date.now() / 110) % frames.length];
     if (img && img.complete && img.naturalWidth > 0) {
       ctx2d.save();
