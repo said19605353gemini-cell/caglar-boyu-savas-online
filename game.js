@@ -546,17 +546,29 @@ function gameLoop() {
   animFrameId = requestAnimationFrame(gameLoop);
 }
 
+const bgSkyImg = new Image();
+bgSkyImg.src = 'sprites/blue_sky.png';
+const bgTerrainImg = new Image();
+bgTerrainImg.src = 'sprites/background.png';
+
 function draw2DScene() {
   if (!ctx2d || !canvas2d || !state) return;
   const w = canvas2d.width;
   const h = canvas2d.height;
   const groundY = h * 0.78;
 
-  const skyGrad = ctx2d.createLinearGradient(0, 0, 0, groundY);
-  skyGrad.addColorStop(0, '#38b6ff');
-  skyGrad.addColorStop(1, '#8ce0ff');
-  ctx2d.fillStyle = skyGrad;
-  ctx2d.fillRect(0, 0, w, groundY);
+  if (bgSkyImg.complete && bgSkyImg.naturalWidth > 0) {
+    ctx2d.drawImage(bgSkyImg, 0, 0, w, h);
+  } else {
+    const skyGrad = ctx2d.createLinearGradient(0, 0, 0, groundY);
+    skyGrad.addColorStop(0, '#38b6ff');
+    skyGrad.addColorStop(1, '#8ce0ff');
+    ctx2d.fillStyle = skyGrad;
+    ctx2d.fillRect(0, 0, w, groundY);
+  }
+  if (bgTerrainImg.complete && bgTerrainImg.naturalWidth > 0) {
+    ctx2d.drawImage(bgTerrainImg, 0, 0, w, h);
+  }
 
   ctx2d.fillStyle = 'rgba(255,255,255,0.85)';
   for (let i = 0; i < 4; i++) {
