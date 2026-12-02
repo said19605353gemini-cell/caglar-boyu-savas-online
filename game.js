@@ -95,7 +95,25 @@ const roomStatus = document.getElementById('room-status');
 const statusText = document.getElementById('status-text');
 const roomCodeDisplay = document.getElementById('room-code-display');
 
+let canvas2d = null;
+let ctx2d = null;
+
 function initThree() {
+  canvas2d = document.getElementById('game-canvas');
+  if (!canvas2d) return;
+  ctx2d = canvas2d.getContext('2d');
+  const resize = () => {
+    const wrap = document.getElementById('canvas-wrap');
+    if (wrap && canvas2d) {
+      canvas2d.width = wrap.clientWidth || window.innerWidth;
+      canvas2d.height = wrap.clientHeight || 500;
+    }
+  };
+  resize();
+  window.addEventListener('resize', resize);
+  clock = { getDelta: () => 0.016 };
+  scene = { add: () => {}, remove: () => {} };
+  return;
   const container = document.getElementById('three-container');
   container.innerHTML = '';
 
@@ -524,8 +542,86 @@ function triggerSpecial(side, fromRemote) {
 function gameLoop() {
   if (!gameRunning) return;
   update();
-  renderer.render(scene, camera);
+  draw2DScene();
   animFrameId = requestAnimationFrame(gameLoop);
+}
+
+function draw2DScene() {
+  if (!ctx2d || !canvas2d || !state) return;
+  const w = canvas2d.width;
+  const h = canvas2d.height;
+  const groundY = h * 0.78;
+
+  const skyGrad = ctx2d.createLinearGradient(0, 0, 0, groundY);
+  skyGrad.addColorStop(0, '#38b6ff');
+  skyGrad.addColorStop(1, '#8ce0ff');
+  ctx2d.fillStyle = skyGrad;
+  ctx2d.fillRect(0, 0, w, groundY);
+
+  ctx2d.fillStyle = 'rgba(255,255,255,0.85)';
+  for (let i = 0; i < 4; i++) {
+    const cx = ((w * 0.15 + i * w * 0.25 + Date.now() * 0.008) % (w + 160)) - 80;
+    const cy = h * 0.16 + (i % 2) * 35;
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx2d.arc(cx + 22, cy - 8, 30, 0, Math.PI * 2);
+    ctx2d.arc(cx + 46, cy, 24, 0, Math.PI * 2);
+    ctx2d.fill();
+  }
+
+  ctx2d.fillStyle = '#2d8a3e';
+  ctx2d.fillRect(0, groundY - 22, w, 22);
+  for (let tx = 140; tx < w - 140; tx += 150) {
+    ctx2d.fillStyle = '#6e4726';
+    ctx2d.fillRect(tx - 6, groundY - 58, 12, 40);
+    ctx2d.fillStyle = '#1f7a2e';
+    ctx2d.beginPath();
+    ctx2d.arc(tx, groundY - 68, 28, 0, Math.PI * 2);
+    ctx2d.fill();
+  }
+
+  ctx2d.fillStyle = '#9e7346';
+  ctx2d.fillRect(0, groundY, w, h - groundY);
+  ctx2d.fillStyle = '#479e3b';
+  ctx2d.fillRect(0, groundY - 6, w, 10);
+
+  const drawCave = (x, isRight) => {
+    ctx2d.fillStyle = '#7b7d7f';
+    ctx2d.beginPath();
+    ctx2d.moveTo(x - 55, groundY);
+    ctx2d.lineTo(x - 42, groundY - 95);
+    ctx2d.lineTo(x + 42, groundY - 95);
+    ctx2d.lineTo(x + 55, groundY);
+    ctx2d.closePath();
+    ctx2d.fill();
+    ctx2d.strokeStyle = '#3c3e40';
+    ctx2d.lineWidth = 3;
+    ctx2d.stroke();
+    ctx2d.fillStyle = '#1a1a1a';
+    ctx2d.beginPath();
+    ctx2d.arc(isRight ? x - 14 : x + 14, groundY - 22, 22, Math.PI, 0);
+    ctx2d.lineTo(isRight ? x + 8 : x + 36, groundY);
+    ctx2d.lineTo(isRight ? x - 36 : x - 8, groundY);
+    ctx2d.fill();
+  };
+  drawCave(70, false);
+  drawCave(w - 70, true);
+
+  for (const u of state.units) {
+    const sx = ((u.x + 40) / 80) * (w - 200) + 100;
+    const sy = groundY - 2;
+    ctx2d.fillStyle = u.side === 1 ? '#2563eb' : '#dc2626';
+    ctx2d.fillRect(sx - 10, sy - 34, 20, 34);
+    ctx2d.fillStyle = '#fde68a';
+    ctx2d.beginPath();
+    ctx2d.arc(sx, sy - 42, 9, 0, Math.PI * 2);
+    ctx2d.fill();
+    const hpPct = Math.max(0, u.hp / u.maxHp);
+    ctx2d.fillStyle = '#111';
+    ctx2d.fillRect(sx - 14, sy - 58, 28, 5);
+    ctx2d.fillStyle = u.side === 1 ? '#22c55e' : '#ef4444';
+    ctx2d.fillRect(sx - 14, sy - 58, 28 * hpPct, 5);
+  }
 }
 
 function update() {

@@ -345,3 +345,25 @@ body {
   background: #dc2626;
   border-color: #ef4444;
 }
+
+/* --- Classic 2D Age of War Wooden HUD Overrides --- */
+.hud-top {
+  background: linear-gradient(180deg, #d8ad72 0%, #b8874b 100%) !important;
+  border-bottom: 4px solid #5c3a1e !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  color: #2b1808 !important;
+}
+.hud-bottom {
+  background: linear-gradient(180deg, #b8874b 0%, #8f6330 100%) !important;
+  border-top: 4px solid #5c3a1e !important;
+}
+.stat-pill {
+  background: #3d2410 !important;
+  border: 2px solid #734b26 !important;
+  color: #ffd700 !important;
+}
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
