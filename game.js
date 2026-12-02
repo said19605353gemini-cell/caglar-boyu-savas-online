@@ -620,12 +620,14 @@ function draw2DScene() {
     const sy = groundY - 2;
     const idx = (u.unitIndex || 0) % unitSpriteFrames.length;
     const frames = (u.cd > 0) ? unitAttackFrames[idx] : unitSpriteFrames[idx];
-    const img = frames[Math.floor(Date.now() / 110) % frames.length];
+    const img = frames[Math.floor(Date.now() / 160) % frames.length];
+    const drawW = idx === 2 ? 92 : 56;
+    const drawH = idx === 2 ? 98 : 64;
     if (img && img.complete && img.naturalWidth > 0) {
       ctx2d.save();
       ctx2d.translate(sx, sy);
       if (u.side === 2) ctx2d.scale(-1, 1);
-      ctx2d.drawImage(img, -28, -64, 56, 64);
+      ctx2d.drawImage(img, -drawW / 2, -drawH, drawW, drawH);
       ctx2d.restore();
     } else {
       ctx2d.fillStyle = u.side === 1 ? '#2563eb' : '#dc2626';
@@ -633,9 +635,9 @@ function draw2DScene() {
     }
     const hpPct = Math.max(0, u.hp / u.maxHp);
     ctx2d.fillStyle = '#111';
-    ctx2d.fillRect(sx - 14, sy - 70, 28, 5);
+    ctx2d.fillRect(sx - 14, sy - drawH - 8, 28, 5);
     ctx2d.fillStyle = u.side === 1 ? '#22c55e' : '#ef4444';
-    ctx2d.fillRect(sx - 14, sy - 70, 28 * hpPct, 5);
+    ctx2d.fillRect(sx - 14, sy - drawH - 8, 28 * hpPct, 5);
   }
 }
 
