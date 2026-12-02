@@ -526,12 +526,7 @@ function triggerSpecial(side, fromRemote) {
   player.specialCd = 600;
 
   for (let i = 0; i < 6; i++) {
-    const meteor = new THREE.Mesh(
-      new THREE.SphereGeometry(1.2, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xef4444 })
-    );
-    meteor.position.set((Math.random() - 0.5) * 60, 25, 0);
-    scene.add(meteor);
+    const meteor = { position: { x: (Math.random() - 0.5) * 60, y: 25, z: 0, set: () => {} } };
     state.effects.push({ mesh: meteor, life: 35 });
   }
 
