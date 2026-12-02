@@ -589,21 +589,8 @@ function draw2DScene() {
     ctx2d.fill();
   }
 
-  ctx2d.fillStyle = '#2d8a3e';
-  ctx2d.fillRect(0, groundY - 22, w, 22);
-  for (let tx = 140; tx < w - 140; tx += 150) {
-    ctx2d.fillStyle = '#6e4726';
-    ctx2d.fillRect(tx - 6, groundY - 58, 12, 40);
-    ctx2d.fillStyle = '#1f7a2e';
-    ctx2d.beginPath();
-    ctx2d.arc(tx, groundY - 68, 28, 0, Math.PI * 2);
-    ctx2d.fill();
-  }
-
   ctx2d.fillStyle = '#9e7346';
   ctx2d.fillRect(0, groundY, w, h - groundY);
-  ctx2d.fillStyle = '#479e3b';
-  ctx2d.fillRect(0, groundY - 6, w, 10);
 
   const drawCave = (x, isRight) => {
     ctx2d.fillStyle = '#7b7d7f';
