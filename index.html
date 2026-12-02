@@ -8,6 +8,18 @@
   <!-- Firebase SDK (Compat for zero-build GitHub Pages compatibility) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    window.addEventListener('error', function(e) {
+      var box = document.getElementById('debug-dump-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'debug-dump-box';
+        box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fecaca;padding:8px 12px;font-family:monospace;font-size:12px;max-height:120px;overflow:auto;';
+        document.body.appendChild(box);
+      }
+      box.textContent += '[JS ERROR] ' + e.message + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')\n';
+    });
+  </script>
 </head>
 <body>
   <!-- LOBBY OVERLAY -->
