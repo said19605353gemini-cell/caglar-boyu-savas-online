@@ -677,12 +677,7 @@ function update() {
     const target = state.units.find((u) => u.side !== side && Math.abs(u.x - castleX) < 28);
     if (target) {
       p.turretCd = 45;
-      const projMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.45, 8, 8),
-        new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
-      );
-      projMesh.position.set(castleX, 10, 0);
-      scene.add(projMesh);
+      const projMesh = { position: { x: castleX, y: 10, z: 0, set: () => {} } };
       state.projectiles.push({
         mesh: projMesh,
         tx: target.x,
